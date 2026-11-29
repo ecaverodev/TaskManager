@@ -1,5 +1,7 @@
 # Task Manager — .NET Clean Architecture + Angular
 
+![Tasks screen](docs/screenshot-tasks.png)
+
 A small task manager: users register, sign in, and manage **their own** tasks (create, list, filter, edit, complete, delete).
 
 | | |
@@ -18,7 +20,7 @@ A small task manager: users register, sign in, and manage **their own** tasks (c
 |---|---|
 | [backend/](backend) | `TaskManager.sln`: the four .NET projects in `src/`, their four test projects in `tests/` (plus a small project they share for the SQL Server test database), and `scripts/reset-demo-data.ps1` |
 | [frontend/](frontend) | The Angular app and its unit tests |
-| [docs/](docs) | The GenAI write-up ([GENAI.md](docs/GENAI.md)) and the two Word test reports (unit and integration, and the 35 end-to-end cases) |
+| [docs/](docs) | The GenAI write-up ([GENAI.md](docs/GENAI.md)), the two Word test reports (unit and integration, and the 35 end-to-end cases), and the two screenshots of the app |
 
 The code has no comments: names say what each type, method, field, file, table and column is for. Everything a comment would have explained is in this README.
 
@@ -123,6 +125,8 @@ dotnet ef database update --project src/TaskManager.Infrastructure --startup-pro
 |---|---|---|
 | `demo@taskmanager.dev` | `Demo123!` | **332 tasks**: a year of completed history (≈300 done), open work for the next 6 weeks, 7 **overdue**. Includes the 4 named tasks used in the functional tests ("Prepare presentation" is overdue). Generated with a fixed random seed and a fixed number of tasks, so a reset on any date gives the same 332 tasks, with due dates relative to that day. |
 | `jane@taskmanager.dev` | `Demo123!` | 1 private task — used to demo that users can't see each other's tasks |
+
+![Sign-in screen](docs/screenshot-login.png)
 
 ## Run the tests
 
