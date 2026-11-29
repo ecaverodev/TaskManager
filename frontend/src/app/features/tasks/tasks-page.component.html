@@ -1,0 +1,353 @@
+<div class="page">
+  <header class="topbar">
+    <span class="brand">Task<b>Manager</b></span>
+    <div class="topbar__actions">
+      <app-sound-settings-menu />
+      <app-color-mode-toggle />
+      <app-language-switcher />
+      <app-user-menu />
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>{{ 'tasks.title' | translate }}</h1>
+    <button pButton type="button" icon="pi pi-plus" [label]="'tasks.newTask' | translate" (click)="openCreateEditor()"></button>
+  </section>
+
+  @let summary = summaryCards();
+  @if (isFirstLoad()) {
+    <section class="stats skeleton-stats" aria-busy="true" [attr.aria-label]="'tasks.loading' | translate">
+      <div class="card card--group">
+        <div class="skeleton-row">
+          <p-skeleton shape="square" size="2.3rem" borderRadius="12px" />
+          <div class="skeleton-column"><p-skeleton width="5rem" height="0.9rem" /><p-skeleton width="8rem" height="0.75rem" /></div>
+          <p-skeleton width="2.2rem" height="2.2rem" />
+        </div>
+        <div class="group__subs">
+          <p-skeleton height="5.6rem" borderRadius="14px" />
+          <p-skeleton height="5.6rem" borderRadius="14px" />
+        </div>
+      </div>
+      @for (placeholderCard of [1, 2]; track placeholderCard) {
+        <div class="card">
+          <div class="skeleton-row skeleton-row--spread"><p-skeleton width="4.5rem" height="0.9rem" /><p-skeleton shape="square" size="2.3rem" borderRadius="12px" /></div>
+          <p-skeleton width="2.5rem" height="2.2rem" styleClass="skeleton-value-gap" />
+          <p-skeleton width="7rem" height="0.75rem" />
+        </div>
+      }
+    </section>
+  } @else {
+  <section class="stats" [attr.aria-label]="'tasks.summary' | translate">
+    <div
+      class="card card--group tone-blue"
+      [class.card--selected]="store.focus() === 'Open'"
+      [class.is-dimmed]="isOpenGroupDimmed()"
+    >
+      <button
+        type="button"
+        class="group__head"
+        [attr.aria-pressed]="store.focus() === 'Open'"
+        (click)="store.toggleFocus('Open')"
+      >
+        <span class="icon-chip"><i class="pi pi-inbox"></i></span>
+        <span class="group__title">
+          <span class="card__label">{{ 'stats.open' | translate }}</span>
+          <span class="card__hint">{{ 'stats.openHint' | translate }}</span>
+        </span>
+        <span class="group__value">{{ summary.open }}</span>
+      </button>
+
+      <div class="group__subs">
+        @for (tile of openStatusTiles; track tile.focus) {
+          <button
+            type="button"
+            [class]="'status-tile tone-' + tile.tone"
+            [class.status-tile--selected]="store.focus() === tile.focus"
+            [class.is-dimmed]="isOpenStatusTileDimmed(tile.focus)"
+            [attr.aria-pressed]="store.focus() === tile.focus"
+            (click)="store.toggleFocus(tile.focus)"
+          >
+            <span class="status-tile__top">
+              <span class="status-tile__label">{{ tile.labelKey | translate }}</span>
+              <i [class]="tile.iconClass"></i>
+            </span>
+            <span class="status-tile__value">{{ summary[tile.countKey] }}</span>
+            <span class="status-tile__hint">{{ tile.hintKey | translate }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="card tone-green"
+      [class.card--selected]="store.focus() === 'Done'"
+      [class.is-dimmed]="isSummaryCardDimmed('Done')"
+      [attr.aria-pressed]="store.focus() === 'Done'"
+      (click)="store.toggleFocus('Done')"
+    >
+      <span class="card__top">
+        <span class="card__label">{{ 'stats.closed' | translate }}</span>
+        <span class="icon-chip"><i class="pi pi-check-circle"></i></span>
+      </span>
+      <span class="card__value">{{ summary.done }}</span>
+      <span class="card__hint">{{ 'stats.doneHint' | translate: { percent: summary.donePercent } }}</span>
+      <span class="card__progress-bar" role="progressbar" [attr.aria-valuenow]="summary.donePercent" aria-valuemin="0" aria-valuemax="100">
+        <span [style.width.%]="summary.donePercent"></span>
+      </span>
+    </button>
+
+    <button
+      type="button"
+      [class]="summary.overdue === 0 ? 'card tone-neutral' : 'card tone-red'"
+      [class.card--selected]="store.focus() === 'Overdue'"
+      [class.is-dimmed]="isSummaryCardDimmed('Overdue')"
+      [attr.aria-pressed]="store.focus() === 'Overdue'"
+      (click)="store.toggleFocus('Overdue')"
+    >
+      <span class="card__top">
+        <span class="card__label">{{ 'stats.overdue' | translate }}</span>
+        <span class="icon-chip"><i class="pi pi-exclamation-circle"></i></span>
+      </span>
+      <span class="card__value card__value--tone">{{ summary.overdue }}</span>
+      <span class="card__hint">{{ (summary.overdue === 0 ? 'stats.onTrack' : 'stats.overdueHint') | translate }}</span>
+    </button>
+  </section>
+  }
+
+  @if (focusLabelKey(); as activeFocusLabelKey) {
+    <div class="focus-bar">
+      <span><i class="pi pi-filter"></i> <span [innerHTML]="'tasks.showingOnly' | translate: { label: (activeFocusLabelKey | translate) }"></span></span>
+      <button
+        pButton
+        type="button"
+        [label]="'tasks.clearFilter' | translate"
+        icon="pi pi-times"
+        size="small"
+        severity="secondary"
+        [text]="true"
+        (click)="store.clearFocus()"
+      ></button>
+    </div>
+  }
+
+  <div class="tasks-panel">
+    <div class="tasks-panel__head">
+    <p-tabs class="tasks-panel__tabs" [value]="store.statusTab()" (valueChange)="store.selectStatusTab($any($event))">
+      <p-tablist>
+        @for (tab of statusTabs(); track tab) {
+          <p-tab [value]="tab">
+            {{ 'status.' + tab | translate }}
+            @if (!isFirstLoad()) {
+              <p-badge [value]="store.counts()[tab]" severity="secondary" />
+            }
+          </p-tab>
+        }
+      </p-tablist>
+    </p-tabs>
+      <div class="search-box">
+        <p-iconfield>
+          <p-inputicon class="pi pi-search" />
+          <input
+            pInputText
+            type="text"
+            class="search-box__input"
+            autocomplete="off"
+            [value]="searchBoxText()"
+            (input)="onSearchTyped($any($event.target).value)"
+            (keydown.escape)="clearSearch()"
+            [placeholder]="'tasks.searchPlaceholder' | translate"
+            [attr.aria-label]="'tasks.searchPlaceholder' | translate"
+          />
+        </p-iconfield>
+        @if (searchBoxText()) {
+          <button
+            pButton
+            type="button"
+            icon="pi pi-times"
+            severity="secondary"
+            size="small"
+            class="search-box__clear"
+            [text]="true"
+            [rounded]="true"
+            (click)="clearSearch()"
+            [attr.aria-label]="'tasks.clearSearch' | translate"
+          ></button>
+        }
+      </div>
+    </div>
+
+    @if (store.error()) {
+      <p-message severity="error" [closable]="false" styleClass="page__alert">
+        {{ store.error() }}
+        <button class="link-btn" type="button" (click)="store.load()">{{ 'common.retry' | translate }}</button>
+      </p-message>
+    }
+
+    @if (isFirstLoad() || store.loading()) {
+      <div class="skeleton-rows" aria-busy="true">
+        @for (placeholderRow of [1, 2, 3, 4]; track placeholderRow) {
+          @let isOddRow = placeholderRow % 2 === 1;
+          <div class="skeleton-table-row">
+            <p-skeleton size="1.25rem" shape="square" borderRadius="4px" />
+            <div class="skeleton-column skeleton-column--grow">
+              <p-skeleton [width]="isOddRow ? '45%' : '35%'" height="0.95rem" />
+              <p-skeleton [width]="isOddRow ? '65%' : '55%'" height="0.8rem" />
+            </div>
+            <p-skeleton width="5rem" height="1.6rem" borderRadius="6px" styleClass="skeleton-hidden-on-phones" />
+            <p-skeleton width="6.5rem" height="0.9rem" styleClass="skeleton-hidden-on-phones" />
+            <p-skeleton width="3.5rem" height="1.2rem" />
+          </div>
+        }
+      </div>
+    } @else {
+    <p-table
+      [value]="store.visibleTasks()"
+      dataKey="id"
+      styleClass="task-table"
+      [scrollable]="true"
+      [scrollHeight]="tableScrollHeight"
+    >
+      <ng-template #header>
+        <tr>
+          <th>{{ 'tasks.colTask' | translate }}</th>
+          <th class="col-status">{{ 'tasks.colStatus' | translate }}</th>
+          <th class="col-dates">{{ 'tasks.colDates' | translate }}</th>
+          <th class="col-next-step">{{ 'tasks.colNextStep' | translate }}</th>
+          <th class="col-actions"></th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-task>
+        <tr [class.task-row--done]="task.status === 'Done'">
+          <td>
+            <div class="task-cell">
+              <span class="task-cell__title">{{ task.title }}</span>
+              @if (task.description) {
+                <span class="task-cell__desc">{{ task.description }}</span>
+              }
+              <div class="task-cell__meta">
+                <p-tag [value]="'status.' + task.status | translate" [severity]="statusTagSeverity[task.status]" />
+                <ng-container *ngTemplateOutlet="startToDueDates; context: { $implicit: task }" />
+              </div>
+            </div>
+          </td>
+          <td class="col-status">
+            <p-tag [value]="'status.' + task.status | translate" [severity]="statusTagSeverity[task.status]" />
+          </td>
+          <td class="col-dates">
+            <ng-container *ngTemplateOutlet="startToDueDates; context: { $implicit: task }" />
+          </td>
+          <td class="col-next-step">
+            @for (nextStatus of task.allowedTransitions; track nextStatus) {
+              @let buttonStyle = transitionButtonStyle(task.status);
+              <button
+                pButton
+                type="button"
+                size="small"
+                [icon]="buttonStyle.iconClass"
+                [label]="buttonStyle.labelKey | translate"
+                [severity]="buttonStyle.severity"
+                [outlined]="task.status === 'Done'"
+                (click)="store.setStatus(task, nextStatus)"
+                class="next-step-btn"
+              ></button>
+            }
+          </td>
+          <td class="col-actions">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-copy"
+              severity="secondary"
+              [text]="true"
+              [rounded]="true"
+              (click)="openDuplicateEditor(task)"
+              [attr.aria-label]="'tasks.duplicateTask' | translate"
+              [pTooltip]="'tasks.duplicateHint' | translate"
+              tooltipPosition="top"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-pencil"
+              severity="secondary"
+              [text]="true"
+              [rounded]="true"
+              (click)="openEditEditor(task)"
+              [attr.aria-label]="'tasks.editTask' | translate"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              severity="danger"
+              [text]="true"
+              [rounded]="true"
+              (click)="confirmDelete(task)"
+              [attr.aria-label]="'tasks.deleteTask' | translate"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5" class="empty">
+            @if (store.statusTab() === allStatusesTab && store.focus() === null && store.searchText() === '') {
+              {{ 'tasks.emptyAll' | translate }}
+              <button class="link-btn" type="button" (click)="openCreateEditor()">{{ 'tasks.createFirst' | translate }}</button>
+            } @else {
+              {{ 'tasks.emptyFiltered' | translate }}
+            }
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+    }
+
+    @if (store.totalCount() > 0) {
+      <p-paginator
+        [first]="(store.pageNumber() - 1) * (store.pageSize() ?? 0)"
+        [rows]="store.pageSize() ?? 0"
+        [totalRecords]="store.totalCount()"
+        [rowsPerPageOptions]="store.pageSizeChoices()"
+        [showCurrentPageReport]="true"
+        [currentPageReportTemplate]="'tasks.pageReport' | translate"
+        [pageLinkSize]="5"
+        (onPageChange)="onPageChange($event)"
+        styleClass="task-paginator"
+      />
+    }
+  </div>
+</div>
+
+<p-drawer
+  #editorDrawer
+  [visible]="editor() !== null"
+  (visibleChange)="!$event && cancelEditor()"
+  position="right"
+  [header]="editorTitleKey() | translate"
+  styleClass="task-drawer"
+>
+  @if (editor(); as openEditor) {
+    <app-task-form
+      [taskToEdit]="openEditor.mode === 'edit' ? openEditor.task : null"
+      [taskToDuplicate]="openEditor.mode === 'duplicate' ? openEditor.task : null"
+      (saved)="closeEditor()"
+      (cancelled)="cancelEditor()"
+    />
+  }
+</p-drawer>
+
+<ng-template #startToDueDates let-task>
+  <span class="dates">
+    <span class="dates__start">{{ task.startDate | appDate }}</span>
+    @if (task.dueDate) {
+      <i class="pi pi-arrow-right dates__arrow" aria-hidden="true"></i>
+      <span class="due" [class.due--overdue]="task.isOverdue">
+        {{ task.isOverdue ? ('tasks.overduePrefix' | translate) : '' }}{{ task.dueDate | appDate }}
+      </span>
+    }
+  </span>
+</ng-template>

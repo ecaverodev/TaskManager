@@ -1,0 +1,105 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import 'primeicons/primeicons.css';
+
+:root {
+  --font-body: 'Inter', system-ui, sans-serif;
+  --app-background: var(--p-surface-50);
+  --app-glow-iris: rgb(124 106 241 / 0.14);
+  --app-glow-rose: rgb(244 114 182 / 0.08);
+  --app-subtle-surface: var(--p-surface-100);
+  --app-hover-surface: rgb(37 28 77 / 0.04);
+  --app-shadow-rgb: 37 28 77;
+  --app-shadow-strength: 1;
+  --app-compact-root-font-size: 14px;
+  --app-toast-top-below-header: 5.25rem;
+}
+
+:root.app-dark {
+  --app-background: var(--p-surface-950);
+  --app-glow-iris: rgb(124 106 241 / 0.16);
+  --app-glow-rose: rgb(244 114 182 / 0.06);
+  --app-subtle-surface: var(--p-surface-800);
+  --app-hover-surface: rgb(255 255 255 / 0.05);
+  --app-shadow-rgb: 0 0 0;
+  --app-shadow-strength: 4;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  font-size: var(--app-compact-root-font-size);
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(900px 420px at 100% -8%, var(--app-glow-iris), transparent 70%),
+    radial-gradient(700px 380px at -10% 0%, var(--app-glow-rose), transparent 70%),
+    var(--app-background);
+  background-attachment: fixed;
+  color: var(--p-text-color);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.task-drawer {
+  width: min(480px, 100vw) !important;
+}
+
+.p-toast.p-toast-top-right {
+  top: var(--app-toast-top-below-header) !important;
+}
+
+.confirm-drawer {
+  width: min(400px, 100vw) !important;
+}
+
+.user-avatar {
+  background: var(--p-primary-color) !important;
+  color: var(--p-primary-contrast-color) !important;
+  font-weight: 600;
+  font-size: 0.8rem !important;
+  letter-spacing: 0.03em;
+
+  &.p-avatar-xl {
+    font-size: 1.55rem !important;
+  }
+}
+
+.task-table {
+  margin-top: 0;
+}
+
+.page__alert {
+  margin: 1rem 0.5rem;
+  display: block;
+}
+
+.link-btn {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--p-primary-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+label.required-field::after {
+  content: ' *';
+  color: var(--p-red-500);
+}

@@ -1,0 +1,85 @@
+<form class="task-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="field">
+    <label for="title" class="required-field">{{ 'form.title' | translate }}</label>
+    <input
+      pInputText
+      [fluid]="true"
+      id="title"
+      type="text"
+      formControlName="title"
+      aria-required="true"
+      [attr.maxlength]="titleMaxLength"
+      [placeholder]="'form.titlePlaceholder' | translate"
+    />
+    @if (shouldShowError('title')) {
+      <p-message severity="error" variant="simple" size="small">{{ 'form.titleError' | translate }}</p-message>
+    }
+  </div>
+
+  <div class="field">
+    <label for="description">{{ 'form.description' | translate }} <i>{{ 'common.optional' | translate }}</i></label>
+    <textarea
+      pTextarea
+      [fluid]="true"
+      id="description"
+      formControlName="description"
+      rows="4"
+      [attr.maxlength]="descriptionMaxLength"
+    ></textarea>
+    @if (shouldShowError('description')) {
+      <p-message severity="error" variant="simple" size="small">{{ 'form.descriptionError' | translate }}</p-message>
+    }
+  </div>
+
+  <div class="date-fields-row">
+    <div class="field">
+      <label for="startDate">{{ 'form.startDate' | translate }}</label>
+      <p-datepicker
+        inputId="startDate"
+        formControlName="startDate"
+        [fluid]="true"
+        [showIcon]="true"
+        [dateFormat]="datePickerFormat"
+      />
+    </div>
+
+    <div class="field">
+      <label for="dueDate">{{ 'form.dueDate' | translate }} <i>{{ 'common.optional' | translate }}</i></label>
+      <p-datepicker
+        inputId="dueDate"
+        formControlName="dueDate"
+        [fluid]="true"
+        [minDate]="minDueDate()"
+        [showIcon]="true"
+        [showButtonBar]="true"
+        [dateFormat]="datePickerFormat"
+      />
+    </div>
+  </div>
+  @if (form.hasError('startAfterDue') && (form.touched || form.dirty)) {
+    <p-message severity="error" variant="simple" size="small">{{ 'form.startAfterDue' | translate }}</p-message>
+  }
+
+  @if (saveError()) {
+    <p-message severity="error" [closable]="false">{{ saveError() }}</p-message>
+  }
+
+  <footer>
+    <button
+      pButton
+      type="button"
+      severity="secondary"
+      [outlined]="true"
+      data-no-click-sound
+      [label]="'common.cancel' | translate"
+      (click)="cancelled.emit()"
+    ></button>
+    <button
+      pButton
+      type="submit"
+      [loading]="saving()"
+      [disabled]="saving()"
+      [label]="(isEditing() ? 'form.saveChanges' : 'form.createTask') | translate"
+    ></button>
+  </footer>
+</form>
